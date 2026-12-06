@@ -25,3 +25,17 @@
     docker-compose up -d --build
   args:
     executable: /bin/bash
+
+- name: Install self-heal script
+  copy:
+    src: self_heal.sh
+    dest: /usr/local/bin/self_heal.sh
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Run self-heal every minute (as root)
+  cron:
+    name: "ravishop self-heal"
+    user: root
+    job: "/usr/local/bin/self_heal.sh"
