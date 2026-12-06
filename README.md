@@ -29,7 +29,7 @@ Part of the RaviShop AI 2026 project:
 │   ├── ec2/
 │   ├── rds/
 │   └── iam/
-└── ansible/         # roles: docker, app
+└── ansible/         # roles: docker, app (app role also installs the self-heal script)
 ```
 
 ## Usage
@@ -52,6 +52,16 @@ Tear everything down when finished to avoid cost:
 ```bash
 terraform destroy
 ```
+## Self-healing
+
+The `app` role copies `self_heal.sh` to the server and schedules it with cron every minute (as root). For each container (`ravishop-ai`, `prometheus`, `grafana`) it checks the health URL up to 3 times and restarts the container if every check fails.
+
+- Only one run at a time (`flock`), so a slow restart never overlaps with the next run
+- Skips containers that do not exist on the server
+- Logs to syslog: `journalctl -t self_heal`
+- Maintenance mode: `sudo touch /etc/self_heal.disabled` pauses it, remove the file to resume
+
+Note: this was added after the live deployment and has not been tested on a running server because the AWS account is closed. Prometheus and Grafana containers are not created by this repo yet, so the script skips them when they are absent.
 
 ## Security notes
 
